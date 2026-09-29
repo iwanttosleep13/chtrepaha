@@ -1,0 +1,98 @@
+public class RabbitAndTurtle {
+
+    public static void main(String[] args) throws InterruptedException {
+
+        // Создаем двух животных.
+        // Кролик начинает с большим приоритетом.
+        AnimalThread rabbit = new AnimalThread("Кролик", 7);
+
+        // Черепаха начинает с меньшим приоритетом.
+        AnimalThread turtle = new AnimalThread("Черепаха", 3);
+
+        System.out.println("Начинается гонка!");
+
+        // Запускаем потоки.
+        rabbit.start();
+        turtle.start();
+
+        // Даем животным немного времени побежать.
+        Thread.sleep(1000);
+
+        System.out.println();
+        System.out.println("Сейчас:");
+        System.out.println("Кролик: " + rabbit.getDistance() + " м");
+        System.out.println("Черепаха: " + turtle.getDistance() + " м");
+
+        System.out.println();
+        System.out.println("Черепаха отстает!");
+        System.out.println("Меняем приоритеты...");
+
+        // Повышаем приоритет Черепахи.
+        turtle.setPriority(10);
+
+        // Понижаем приоритет Кролика.
+        rabbit.setPriority(2);
+
+        System.out.println("Приоритет Кролика: " + rabbit.getPriority());
+        System.out.println("Приоритет Черепахи: " + turtle.getPriority());
+
+        // Ждем, пока оба потока закончат работу.
+        rabbit.join();
+        turtle.join();
+
+        System.out.println();
+        System.out.println("Гонка закончена!");
+        System.out.println("Кролик: " + rabbit.getDistance() + " м");
+        System.out.println("Черепаха: " + turtle.getDistance() + " м");
+    }
+}
+
+
+// Класс животного, который расширяет Thread
+class AnimalThread extends Thread {
+
+    // Имя животного
+    private String nameAnimal;
+
+    // Приоритет потока
+    private int priorityThread;
+
+    // Сколько метров прошло животное
+    private int distance = 0;
+
+    // Конструктор получает имя и приоритет
+    AnimalThread(String nameAnimal, int priorityThread) {
+        this.nameAnimal = nameAnimal;
+        this.priorityThread = priorityThread;
+
+        setName(nameAnimal);
+        setPriority(priorityThread);
+    }
+
+    // Код, который выполняется в потоке
+    @Override
+    public void run() {
+
+        // Животное должно пройти 100 метров
+        while (distance < 100) {
+
+            distance++;
+
+            System.out.println(nameAnimal + " - " + distance + " м");
+
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                System.out.println(nameAnimal + " остановлен");
+                return;
+            }
+        }
+
+        System.out.println(nameAnimal + " финишировал!");
+    }
+
+    // Возвращаем пройденное расстояние
+    public int getDistance() {
+        return distance;
+    }
+}
