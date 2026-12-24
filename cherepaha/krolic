@@ -5,15 +5,12 @@ public class RabbitAndTurtle {
         rabbit.start();
         turtle.start();
         Thread.sleep(400);
-        System.out.println("первый результат: " + rabbit.meters + " и " + turtle.meters);
+        System.out.println("Кролик: " + rabbit.meters);
+        System.out.println("Черепаха: " + turtle.meters);
 
-        // даём отстающему зверю больший приоритет
-        AnimalThread slower = rabbit.meters <= turtle.meters ? rabbit : turtle;
-        AnimalThread faster = slower == rabbit ? turtle : rabbit;
-        slower.setPriority(10);
-        faster.setPriority(1);
-
-        System.out.println("поменяли приоритеты: " + slower.getName() + " получает 10");
+        // помогаем отстающей черепахе
+        rabbit.setPriority(1);
+        turtle.setPriority(10);
         rabbit.join();
         turtle.join();
         System.out.println("гонка закончилась");
@@ -21,23 +18,18 @@ public class RabbitAndTurtle {
 }
 
 class AnimalThread extends Thread {
-    private final String animalName;
-    private final int initialPriority;
-    volatile int meters;
+    volatile int meters = 0;
 
     AnimalThread(String name, int priority) {
-        animalName = name;
-        initialPriority = priority;
-        setName(animalName);
-        setPriority(initialPriority);
+        setName(name);
+        setPriority(priority);
     }
 
-    @Override
     public void run() {
         while (meters < 40) {
             meters++;
             try {
-                // скорость в примере зависит от текущего приоритета
+                // в этой гонке приоритет влияет на задержку
                 Thread.sleep(110 - getPriority() * 10);
             } catch (InterruptedException e) {
                 return;
